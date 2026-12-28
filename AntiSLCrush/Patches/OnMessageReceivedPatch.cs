@@ -15,6 +15,9 @@ namespace AntiSLCrush.Patches
     [HarmonyPatch(typeof(LiteNetManager), "OnMessageReceived")]
     internal static class OnMessageReceivedPatch
     {
+        // LiteNetLib checks all remembered status requests for every new one.
+        private const int MaxStatusRequests = 256;
+
         // For data that a real client never sends.
         internal const double AttackBanSeconds = 180;
 
@@ -55,6 +58,10 @@ namespace AntiSLCrush.Patches
 
                 BannedIps.TryRemove(address, out _);
             }
+
+            // Only the socket thread uses this dictionary.
+            if (__instance._challenges.Count >= MaxStatusRequests)
+                __instance._challenges.Clear();
 
             return true;
         }

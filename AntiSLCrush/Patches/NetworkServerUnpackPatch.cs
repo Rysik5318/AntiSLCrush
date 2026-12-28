@@ -1,6 +1,6 @@
 // Original: AntiSLCrush by ui_2506 (ui_2506 Non-Commercial License).
 // Modified: added length check for EncryptedMessageOutside, ignore data of disconnected connections,
-// reject truncated pings, ban senders of data rejected by other patches.
+// reject truncated pings, ban senders of data rejected by other patches, limit size and rate of messages.
 
 using HarmonyLib;
 using Mirror;
@@ -28,6 +28,8 @@ namespace AntiSLCrush.Patches
         // The sender of the message that is being handled right now. Main thread only.
         private static NetworkConnectionToClient _current;
 
+        internal static bool IsReadingClientMessage => _current != null;
+
         private static void Finalizer() => _current = null;
 
         // For patches that reject data while the message is being read and don't know the sender.
@@ -37,7 +39,7 @@ namespace AntiSLCrush.Patches
                 Reject(_current, messageName);
         }
 
-        private static void Reject(NetworkConnectionToClient connection, string messageName)
+        internal static void Reject(NetworkConnectionToClient connection, string messageName)
         {
             string ip = connection.address;
 
@@ -65,6 +67,20 @@ namespace AntiSLCrush.Patches
             ushort id = reader.ReadUShort();
 
             reader.Position = start;
+
+            if (connection.connectionId != 0)
+            {
+                string reason = MessageLimiter.Check(connection, id, reader.Remaining);
+
+                if (reason != null)
+                {
+                    // Not banned: a limit is less certain than data that can't be valid.
+                    Main.Log($"[MessageLimiter] Disconnecting IP={connection.address}, connectionId={connection.connectionId}: {reason}.", true);
+
+                    __result = false;
+                    return false;
+                }
+            }
 
             if (id == NetworkMessageId<ReadyMessage>.Id && connection.connectionId != 0)
                 return HandleReady(connection, ref __result);

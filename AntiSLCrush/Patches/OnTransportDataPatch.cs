@@ -42,6 +42,22 @@ namespace AntiSLCrush.Patches
             return false;
         }
 
+        // A batch is always handled completely. If something is left, a message length was wrong:
+        // Mirror only logs it, keeps the batch in memory and the client connected.
+        private static void Postfix(int connectionId)
+        {
+            if (connectionId == 0 || NetworkServer.isLoadingScene)
+                return;
+
+            if (!NetworkServer.connections.TryGetValue(connectionId, out NetworkConnectionToClient connection)
+                || DisconnectedConnectionPatch.IsDisconnected(connection)
+                || connection.unbatcher.BatchesCount == 0)
+                return;
+
+            NetworkServerUnpackPatch.Reject(connection, "Batch");
+            connection.Disconnect();
+        }
+
         internal static void Clear()
         {
             _kickedList.Clear();
