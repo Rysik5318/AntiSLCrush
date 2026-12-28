@@ -15,7 +15,7 @@ namespace AntiSLCrush.Patches
         internal static bool IsDisconnected(NetworkConnectionToClient connection) =>
             Disconnected.TryGetValue(connection, out _);
 
-        private static void Prefix(NetworkConnectionToClient __instance) =>
+        private static void Postfix(NetworkConnectionToClient __instance) =>
             Disconnected.GetValue(__instance, _ => new object());
     }
 }
