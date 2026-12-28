@@ -85,8 +85,22 @@ namespace AntiSLCrush.Patches
                 .SelectMany(t => t.GetMethods(AccessTools.allDeclared))
                 .Where(m => !m.ContainsGenericParameters
                     && m.GetParameters().Any(p => p.ParameterType == typeof(NetworkReader))
-                    && m.GetMethodBody() != null
-                    && PatchProcessor.ReadMethodBody(m).Any(i => IsUncheckedRead(i.Value, out _)));
+                    && HasUncheckedRead(m));
+        }
+
+        private static bool HasUncheckedRead(MethodInfo method)
+        {
+            try
+            {
+                return method.GetMethodBody() != null
+                    && PatchProcessor.ReadMethodBody(method).Any(i => IsUncheckedRead(i.Value, out _));
+            }
+            catch (Exception e)
+            {
+                // One unreadable method must not leave all the others unprotected.
+                Main.Log($"[ReadArrayPatch] Skipped {method.DeclaringType?.FullName}.{method.Name}: {e.Message}", true);
+                return false;
+            }
         }
 
         // CheckLength expects a plain 4-byte length. Newer Mirror versions use another format,
