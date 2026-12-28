@@ -15,8 +15,12 @@ namespace AntiSLCrush.Patches
 
         private static bool Prefix(int connectionId)
         {
-            if (connectionId == 0 || NetworkServer.connections.ContainsKey(connectionId))
+            if (connectionId == 0)
                 return true;
+
+            // Data can still arrive until the transport drops a disconnected connection.
+            if (NetworkServer.connections.TryGetValue(connectionId, out NetworkConnectionToClient connection))
+                return !DisconnectedConnectionPatch.IsDisconnected(connection);
 
             if (!_kickedList.Contains(connectionId))
             {

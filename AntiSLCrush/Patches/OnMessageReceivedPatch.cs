@@ -13,9 +13,9 @@ namespace AntiSLCrush.Patches
     [HarmonyPatch(typeof(LiteNetManager), "OnMessageReceived")]
     internal static class OnMessageReceivedPatch
     {
-        private const float BanSeconds = 10f;
+        private const double BanSeconds = 10;
 
-        private static readonly ConcurrentDictionary<IPAddress, float> BannedIps = new();
+        private static readonly ConcurrentDictionary<IPAddress, double> BannedIps = new();
         private static readonly Stopwatch Clock = Stopwatch.StartNew();
 
         internal static void Ban(string ip)
@@ -25,7 +25,7 @@ namespace AntiSLCrush.Patches
         }
 
         internal static void Ban(IPAddress address) =>
-            BannedIps[address] = (float)Clock.Elapsed.TotalSeconds + BanSeconds;
+            BannedIps[address] = Clock.Elapsed.TotalSeconds + BanSeconds;
 
         private static bool Prefix(LiteNetManager __instance, NetPacket packet, IPEndPoint remoteEndPoint)
         {
@@ -34,7 +34,7 @@ namespace AntiSLCrush.Patches
 
             IPAddress address = remoteEndPoint.Address;
 
-            if (BannedIps.TryGetValue(address, out float until))
+            if (BannedIps.TryGetValue(address, out double until))
             {
                 if (until > Clock.Elapsed.TotalSeconds)
                 {

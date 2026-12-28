@@ -1,5 +1,5 @@
 // Original: AntiSLCrush by ui_2506 (ui_2506 Non-Commercial License).
-// Modified: added length check for EncryptedMessageOutside.
+// Modified: added length check for EncryptedMessageOutside, ignore data of disconnected connections.
 
 using HarmonyLib;
 using Mirror;
@@ -26,6 +26,13 @@ namespace AntiSLCrush.Patches
 
         private static bool Prefix(NetworkConnectionToClient connection, NetworkReader reader, ref bool __result)
         {
+            // Stops the batch: OnTransportData returns on false.
+            if (DisconnectedConnectionPatch.IsDisconnected(connection))
+            {
+                __result = false;
+                return false;
+            }
+
             if (reader.Remaining < sizeof(ushort))
                 return true;
 
