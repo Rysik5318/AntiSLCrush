@@ -9,71 +9,41 @@ using System.Collections.Generic;
 
 namespace AntiSLCrush.Patches
 {
+    // The game throws on destroyed objects and the player never finishes joining. Only remove them and leave
+    // the rest to the game. Inactive objects must stay: the game skips them itself and can activate them later.
     [HarmonyPatch(typeof(NetworkServer), nameof(NetworkServer.SpawnObserversForConnection))]
     internal static class SpawnObserversForConnectionPatch
     {
         private static bool Prefix(NetworkConnectionToClient conn)
         {
-            if (conn == null || !conn.isReady)
-            {
-                Main.Log("[SpawnObserversForConnection] conn or conn.identity is null");
+            if (conn == null)
+                return false;
+
+            if (!conn.isReady)
                 return true;
-            }
 
             List<uint> forRemove = null;
 
-            conn.Send(default(ObjectSpawnStartedMessage));
-
-            foreach (var item in NetworkServer.spawned)
+            foreach (KeyValuePair<uint, NetworkIdentity> item in NetworkServer.spawned)
             {
-                NetworkIdentity identity = item.Value;
-
-                if (identity == null || identity.gameObject == null || !identity.gameObject.activeSelf)
+                if (item.Value == null)
                 {
                     forRemove ??= ListPool<uint>.Shared.Rent();
                     forRemove.Add(item.Key);
-
-                    continue;
-                }
-
-                if (identity.visible == Visibility.ForceShown)
-                {
-                    identity.AddObserver(conn);
-                }
-                else
-                {
-                    if (identity.visible == Visibility.ForceHidden || identity.visible != Visibility.Default)
-                        continue;
-
-                    if (NetworkServer.aoi != null)
-                    {
-                        if (NetworkServer.aoi.OnCheckObserver(identity, conn))
-                        {
-                            identity.AddObserver(conn);
-                        }
-                    }
-                    else
-                    {
-                        identity.AddObserver(conn);
-                    }
                 }
             }
-
-            conn.Send(default(ObjectSpawnFinishedMessage));
 
             if (forRemove != null)
             {
-                Main.Log("[SpawnObserversForConnection] Null NetworkIdentitys founded! Trying remove..");
-
                 foreach (uint item in forRemove)
                     NetworkServer.spawned.Remove(item);
 
-                ListPool<uint>.Shared.Return(forRemove);
+                Main.Log($"[SpawnObserversForConnection] Removed {forRemove.Count} destroyed network identities.");
 
-                Main.Log("[SpawnObserversForConnection] Null NetworkIdentitys removed.");
+                ListPool<uint>.Shared.Return(forRemove);
             }
 
-            return false;
+            return true;
         }
     }
 }
