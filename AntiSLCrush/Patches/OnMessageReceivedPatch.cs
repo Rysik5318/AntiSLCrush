@@ -16,7 +16,7 @@ namespace AntiSLCrush.Patches
     internal static class OnMessageReceivedPatch
     {
         // For data that a real client never sends.
-        private const double AttackBanSeconds = 180;
+        internal const double AttackBanSeconds = 180;
 
         // For cases that can also happen to normal players.
         internal const double ShortBanSeconds = 10;

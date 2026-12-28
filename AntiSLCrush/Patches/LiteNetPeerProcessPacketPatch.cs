@@ -51,16 +51,26 @@ namespace AntiSLCrush.Patches
 
         private static ushort ReadLength(byte[] data, int offset, int size, LiteNetPeer peer)
         {
+            bool nested = false;
+
             // The pooled buffer can be larger than the received datagram.
             // Zero stops processing and lets LiteNetLib recycle the packet normally.
             if ((uint)size <= (uint)data.Length && offset >= 0 && size - offset >= sizeof(ushort))
             {
                 ushort length = BitConverter.ToUInt16(data, offset);
-                if (length <= size - offset - sizeof(ushort) && !IsMerged(data, offset + sizeof(ushort), length))
-                    return length;
+                if (length <= size - offset - sizeof(ushort))
+                {
+                    nested = IsMerged(data, offset + sizeof(ushort), length);
+                    if (!nested)
+                        return length;
+                }
             }
 
             OnMessageReceivedPatch.Ban(peer.Address);
+
+            // Not Main.Log: this is the socket thread, and Time.time only works on the main thread.
+            // Logged once per ban, because all further packets of the address are dropped earlier.
+            Logger.Error($"[Merged] Rejected {(nested ? "nested" : "malformed")} merged packet from IP={peer.Address}, size={size}. Banned for {OnMessageReceivedPatch.AttackBanSeconds} seconds.");
             return 0;
         }
     }
