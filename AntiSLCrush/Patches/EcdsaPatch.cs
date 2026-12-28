@@ -34,13 +34,19 @@ namespace AntiSLCrush.Patches
         // The largest possible signature (P-521) has less than 150 bytes.
         private const int MaxSignatureLength = 256;
 
+        private static readonly LogLimiter Limiter = new();
+
         private static bool Prefix(byte[] signature, ref bool __result)
         {
             if (signature == null || signature.Length <= MaxSignatureLength)
                 return true;
 
             NetworkServerUnpackPatch.BanCurrentSender("Signature");
-            Main.Log($"[ECDSA] Rejected signature: length={signature.Length}, limit={MaxSignatureLength}.", true);
+
+            // Not Main.Log: join requests are checked on another thread, and Time.time only works on the main thread.
+            // Limited, because any address can send a join request.
+            if (Limiter.Allow())
+                Logger.Error($"[ECDSA] Rejected signature: length={signature.Length}, limit={MaxSignatureLength}.");
 
             __result = false;
             return false;

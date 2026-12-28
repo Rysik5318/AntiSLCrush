@@ -25,7 +25,10 @@ namespace AntiSLCrush.Patches
             public int Duplicates;
         }
 
-        // The sender of the message that is being handled right now. Main thread only.
+        // The sender of the message that is being handled right now by this thread.
+        // Must be thread-local: signatures of join requests are checked on another thread at the same time,
+        // and a rejected one would ban the player whose message the main thread is handling.
+        [ThreadStatic]
         private static NetworkConnectionToClient _current;
 
         internal static bool IsReadingClientMessage => _current != null;
