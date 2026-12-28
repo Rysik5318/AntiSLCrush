@@ -1,5 +1,6 @@
 // Original: AntiSLCrush by ui_2506 (ui_2506 Non-Commercial License).
-// Modified: added length check for EncryptedMessageOutside, ignore data of disconnected connections.
+// Modified: added length check for EncryptedMessageOutside, ignore data of disconnected connections,
+// reject truncated pings, ban senders of data rejected by other patches.
 
 using HarmonyLib;
 using Mirror;
@@ -24,6 +25,27 @@ namespace AntiSLCrush.Patches
             public int Duplicates;
         }
 
+        // The sender of the message that is being handled right now. Main thread only.
+        private static NetworkConnectionToClient _current;
+
+        private static void Finalizer() => _current = null;
+
+        // For patches that reject data while the message is being read and don't know the sender.
+        internal static void BanCurrentSender(string messageName)
+        {
+            if (_current != null)
+                Reject(_current, messageName);
+        }
+
+        private static void Reject(NetworkConnectionToClient connection, string messageName)
+        {
+            string ip = connection.address;
+
+            OnMessageReceivedPatch.Ban(ip);
+
+            Main.Log($"[{messageName}] Rejected malformed packet from IP={ip}, connectionId={connection.connectionId}.", true);
+        }
+
         private static bool Prefix(NetworkConnectionToClient connection, NetworkReader reader, ref bool __result)
         {
             // Stops the batch: OnTransportData returns on false.
@@ -32,6 +54,8 @@ namespace AntiSLCrush.Patches
                 __result = false;
                 return false;
             }
+
+            _current = connection;
 
             if (reader.Remaining < sizeof(ushort))
                 return true;
@@ -44,6 +68,18 @@ namespace AntiSLCrush.Patches
 
             if (id == NetworkMessageId<ReadyMessage>.Id && connection.connectionId != 0)
                 return HandleReady(connection, ref __result);
+
+            // The game always sends the time with a ping.
+            if (id == NetworkMessageId<NetworkPingMessage>.Id)
+            {
+                if (reader.Remaining >= sizeof(ushort) + sizeof(double))
+                    return true;
+
+                Reject(connection, nameof(NetworkPingMessage));
+
+                __result = false;
+                return false;
+            }
 
             // Header size including the array length (last int).
             int headerSize;
@@ -79,11 +115,7 @@ namespace AntiSLCrush.Patches
                     return true;
             }
 
-            string ip = connection.address;
-
-            OnMessageReceivedPatch.Ban(ip);
-
-            Main.Log($"[{messageName}] Rejected malformed packet from IP={ip}, connectionId={connection.connectionId}.", true);
+            Reject(connection, messageName);
 
             __result = false;
             return false;

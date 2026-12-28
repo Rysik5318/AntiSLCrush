@@ -17,7 +17,10 @@ namespace AntiSLCrush.Patches
         {
             // Mirror catches this exception and disconnects the sender.
             if (key != null && key.Length > MaxKeyLength)
+            {
+                NetworkServerUnpackPatch.BanCurrentSender("PublicKey");
                 throw new InvalidDataException($"length={key.Length}, limit={MaxKeyLength}");
+            }
         }
 
         // The original stack trace of nested data has more than 100 000 characters. Keep it out of the log.
@@ -36,6 +39,7 @@ namespace AntiSLCrush.Patches
             if (signature == null || signature.Length <= MaxSignatureLength)
                 return true;
 
+            NetworkServerUnpackPatch.BanCurrentSender("Signature");
             Main.Log($"[ECDSA] Rejected signature: length={signature.Length}, limit={MaxSignatureLength}.", true);
 
             __result = false;

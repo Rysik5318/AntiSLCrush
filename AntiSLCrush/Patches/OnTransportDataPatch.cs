@@ -3,7 +3,9 @@
 // See LICENSE.md in the repository root for full license terms.
 
 using HarmonyLib;
+using LiteNetLib;
 using Mirror;
+using Mirror.LiteNetLib4Mirror;
 using System.Collections.Generic;
 
 namespace AntiSLCrush.Patches
@@ -24,11 +26,15 @@ namespace AntiSLCrush.Patches
 
             if (!_kickedList.Contains(connectionId))
             {
-                Main.Log($"[OnTransportDataPath] Unknown connectionId:{connectionId}, disconnecting.");
-
                 _kickedList.Add(connectionId);
 
-                OnMessageReceivedPatch.Ban(Transport.active?.ServerGetClientAddress(connectionId));
+                // The peer has already left, this is the rest of its data. ServerGetClientAddress would throw.
+                if (!LiteNetLib4MirrorServer.Peers.TryGetValue(connectionId, out NetPeer peer))
+                    return false;
+
+                Main.Log($"[OnTransportDataPath] Unknown connectionId:{connectionId}, disconnecting.");
+
+                OnMessageReceivedPatch.Ban(peer.Address, OnMessageReceivedPatch.ShortBanSeconds);
 
                 Transport.active?.ServerDisconnect(connectionId);
             }
@@ -40,7 +46,7 @@ namespace AntiSLCrush.Patches
         {
             _kickedList.Clear();
 
-            OnMessageReceivedPatch.Clear();
+            OnMessageReceivedPatch.ClearShortBans();
         }
     }
 }

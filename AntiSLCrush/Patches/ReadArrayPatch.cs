@@ -38,7 +38,10 @@ namespace AntiSLCrush.Patches
 
             // Each element takes at least one byte. Mirror catches this exception and disconnects the sender.
             if (length > remaining)
+            {
+                NetworkServerUnpackPatch.BanCurrentSender("ReadArray");
                 throw new EndOfStreamException($"Rejected array: length={length}, but only {remaining} bytes remain.");
+            }
         }
 
         // Returns the number of patched methods.

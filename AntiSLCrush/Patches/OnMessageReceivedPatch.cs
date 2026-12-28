@@ -4,7 +4,9 @@
 
 using HarmonyLib;
 using LiteNetLib;
+using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Net;
 
@@ -13,19 +15,28 @@ namespace AntiSLCrush.Patches
     [HarmonyPatch(typeof(LiteNetManager), "OnMessageReceived")]
     internal static class OnMessageReceivedPatch
     {
-        private const double BanSeconds = 10;
+        // For data that a real client never sends.
+        private const double AttackBanSeconds = 180;
+
+        // For cases that can also happen to normal players.
+        internal const double ShortBanSeconds = 10;
 
         private static readonly ConcurrentDictionary<IPAddress, double> BannedIps = new();
         private static readonly Stopwatch Clock = Stopwatch.StartNew();
 
-        internal static void Ban(string ip)
+        internal static void Ban(string ip, double seconds = AttackBanSeconds)
         {
             if (IPAddress.TryParse(ip, out IPAddress address))
-                Ban(address);
+                Ban(address, seconds);
         }
 
-        internal static void Ban(IPAddress address) =>
-            BannedIps[address] = Clock.Elapsed.TotalSeconds + BanSeconds;
+        internal static void Ban(IPAddress address, double seconds = AttackBanSeconds)
+        {
+            double until = Clock.Elapsed.TotalSeconds + seconds;
+
+            // A short ban must not replace a longer one.
+            BannedIps.AddOrUpdate(address, until, (_, old) => Math.Max(old, until));
+        }
 
         private static bool Prefix(LiteNetManager __instance, NetPacket packet, IPEndPoint remoteEndPoint)
         {
@@ -46,6 +57,18 @@ namespace AntiSLCrush.Patches
             }
 
             return true;
+        }
+
+        // Players reconnect after a round restart, so only bans for attacks are kept.
+        internal static void ClearShortBans()
+        {
+            double limit = Clock.Elapsed.TotalSeconds + ShortBanSeconds;
+
+            foreach (KeyValuePair<IPAddress, double> ban in BannedIps)
+            {
+                if (ban.Value <= limit)
+                    BannedIps.TryRemove(ban.Key, out _);
+            }
         }
 
         internal static void Clear() => BannedIps.Clear();

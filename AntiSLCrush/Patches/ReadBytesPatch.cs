@@ -12,7 +12,10 @@ namespace AntiSLCrush.Patches
         {
             // Mirror catches this exception and disconnects the sender.
             if (count < 0 || count > reader.Remaining)
+            {
+                NetworkServerUnpackPatch.BanCurrentSender("ReadBytes");
                 throw new EndOfStreamException($"Rejected bytes: count={count}, but only {reader.Remaining} bytes remain.");
+            }
         }
     }
 }

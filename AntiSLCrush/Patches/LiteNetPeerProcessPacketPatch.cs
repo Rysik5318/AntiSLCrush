@@ -44,6 +44,11 @@ namespace AntiSLCrush.Patches
             return matcher.InstructionEnumeration();
         }
 
+        // LiteNetLib never puts a merged packet into another one. When nested, every level copies the rest of the
+        // datagram, so one packet costs hundreds of copies and blocks the socket thread for all players.
+        private static bool IsMerged(byte[] data, int offset, int length) =>
+            length > 0 && (data[offset] & 0x1F) == (int)PacketProperty.Merged;
+
         private static ushort ReadLength(byte[] data, int offset, int size, LiteNetPeer peer)
         {
             // The pooled buffer can be larger than the received datagram.
@@ -51,7 +56,7 @@ namespace AntiSLCrush.Patches
             if ((uint)size <= (uint)data.Length && offset >= 0 && size - offset >= sizeof(ushort))
             {
                 ushort length = BitConverter.ToUInt16(data, offset);
-                if (length <= size - offset - sizeof(ushort))
+                if (length <= size - offset - sizeof(ushort) && !IsMerged(data, offset + sizeof(ushort), length))
                     return length;
             }
 

@@ -20,7 +20,7 @@ namespace AntiSLCrush.Patches
             if (p.FragmentsTotal <= MaxFragments && __instance._holdedFragments.Count < MaxIncompleteMessages)
                 return true;
 
-            // The ban is longer than the peer timeout, so the peer is removed and its memory is released.
+            // The ban is longer than the peer timeout (5 seconds), so the peer is removed and its memory is released.
             OnMessageReceivedPatch.Ban(__instance.Address);
 
             // Not Main.Log: this is the socket thread, and Time.time only works on the main thread.

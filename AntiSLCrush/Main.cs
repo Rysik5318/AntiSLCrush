@@ -21,7 +21,7 @@ namespace AntiSLCrush
         public override string Name { get; } = PluginName;
         public override string Author { get; } = "ui_2506";
         public override string Description { get; } = PluginName;
-        public override Version Version { get; } = new Version(3, 7, 4);
+        public override Version Version { get; } = new Version(3, 7, 6);
         public override Version RequiredApiVersion { get; } = LabApi.Features.LabApiProperties.CurrentVersion;
         public override LoadPriority Priority { get; } = LoadPriority.Lowest;
 
@@ -61,6 +61,7 @@ namespace AntiSLCrush
             LabApi.Events.Handlers.ServerEvents.RoundRestarted -= OnTransportDataPatch.Clear;
 
             OnTransportDataPatch.Clear();
+            OnMessageReceivedPatch.Clear();
         }
 
         internal static void Log(string message, bool isError = false)
