@@ -4,7 +4,7 @@
 
 using HarmonyLib;
 using LiteNetLib;
-using System.Collections.Generic;
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
 
@@ -13,7 +13,9 @@ namespace AntiSLCrush.Patches
     [HarmonyPatch(typeof(LiteNetManager), "OnMessageReceived")]
     internal static class OnMessageReceivedPatch
     {
-        private static readonly Dictionary<IPAddress, float> BannedIps = [];
+        private const float BanSeconds = 10f;
+
+        private static readonly ConcurrentDictionary<IPAddress, float> BannedIps = new();
         private static readonly Stopwatch Clock = Stopwatch.StartNew();
 
         internal static void Ban(string ip)
@@ -22,25 +24,30 @@ namespace AntiSLCrush.Patches
                 Ban(address);
         }
 
-        internal static void Ban(IPAddress address)
-        {
-            lock (BannedIps)
-                BannedIps[address] = (float)Clock.Elapsed.TotalSeconds + 1f;
-        }
+        internal static void Ban(IPAddress address) =>
+            BannedIps[address] = (float)Clock.Elapsed.TotalSeconds + BanSeconds;
 
-        private static void Prefix(NetPacket packet, IPEndPoint remoteEndPoint)
+        private static bool Prefix(LiteNetManager __instance, NetPacket packet, IPEndPoint remoteEndPoint)
         {
-            lock (BannedIps)
+            if (packet == null || remoteEndPoint?.Address == null)
+                return false;
+
+            IPAddress address = remoteEndPoint.Address;
+
+            if (BannedIps.TryGetValue(address, out float until))
             {
-                if (BannedIps.TryGetValue(remoteEndPoint.Address, out float until) && until > Clock.Elapsed.TotalSeconds)
-                    packet.Size = 0;
+                if (until > Clock.Elapsed.TotalSeconds)
+                {
+                    __instance.PoolRecycle(packet);
+                    return false;
+                }
+
+                BannedIps.TryRemove(address, out _);
             }
+
+            return true;
         }
 
-        internal static void Clear()
-        {
-            lock (BannedIps)
-                BannedIps.Clear();
-        }
+        internal static void Clear() => BannedIps.Clear();
     }
 }

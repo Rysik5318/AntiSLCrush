@@ -21,7 +21,7 @@ namespace AntiSLCrush
         public override string Name { get; } = PluginName;
         public override string Author { get; } = "ui_2506";
         public override string Description { get; } = PluginName;
-        public override Version Version { get; } = new Version(3, 6, 0);
+        public override Version Version { get; } = new Version(3, 6, 1);
         public override Version RequiredApiVersion { get; } = LabApi.Features.LabApiProperties.CurrentVersion;
         public override LoadPriority Priority { get; } = LoadPriority.Lowest;
 
@@ -31,8 +31,27 @@ namespace AntiSLCrush
         public override void Enable()
         {
             _harmony.PatchAll();
+            PatchArrayReads();
 
             LabApi.Events.Handlers.ServerEvents.RoundRestarted += OnTransportDataPatch.Clear;
+        }
+
+        // Separate from PatchAll: it searches for its targets, and a failure must not disable the other patches.
+        private static void PatchArrayReads()
+        {
+            try
+            {
+                int count = ReadArrayPatch.Apply(_harmony);
+
+                if (count > 0)
+                    Logger.Info($"ReadArray/ReadList patched, methods: {count}.");
+                else
+                    Logger.Error("ReadArray/ReadList patch NOT applied: no methods found.");
+            }
+            catch (Exception e)
+            {
+                Logger.Error($"ReadArray/ReadList patch NOT applied completely: {e}");
+            }
         }
 
         public override void Disable()
