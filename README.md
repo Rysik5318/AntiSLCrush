@@ -52,7 +52,7 @@ The plugin can't reduce the traffic that reaches your server. Block addresses th
 
 ## Installation
 
-1. Download `AntiSLCrush.dll` and `0Harmony.dll` from the [Releases](../../releases) page.
+1. Download `AntiSLCrush-4.9.1.zip` from the [Releases](../../releases) page. It contains both DLL files in the folders described below.
 2. **Required:** put `0Harmony.dll` (Harmony 2.4.3) into `LabAPI/dependencies/global` and replace the old version. The plugin is built for this version and may not start with an older one.
 3. Put `AntiSLCrush.dll` into `LabAPI/plugins/global`. Remove other versions of AntiSLCrush.
 4. Restart the server completely.

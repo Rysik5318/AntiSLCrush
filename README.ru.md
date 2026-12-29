@@ -52,7 +52,7 @@ AntiSLCrush — плагин LabApi для серверов SCP: Secret Laborato
 
 ## Установка
 
-1. Скачайте `AntiSLCrush.dll` и `0Harmony.dll` со страницы [Releases](../../releases).
+1. Скачайте `AntiSLCrush-4.9.1.zip` со страницы [Releases](../../releases). В архиве обе DLL уже лежат в нужных папках.
 2. **Обязательно:** положите `0Harmony.dll` (Harmony 2.4.3) в `LabAPI/dependencies/global` вместо старой версии. Плагин собран под эту версию и с более старой может не запуститься.
 3. Положите `AntiSLCrush.dll` в `LabAPI/plugins/global`. Другие версии AntiSLCrush удалите.
 4. Полностью перезапустите сервер.
