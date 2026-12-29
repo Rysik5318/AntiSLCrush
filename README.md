@@ -31,8 +31,9 @@ Both archives are in the same release. Make sure to download the one for your ga
 - Oversized public keys and signatures
 - Truncated messages and broken batches
 - Oversized ability and item commands
-- Malformed melee attacks (15.0 only)
-- Too many messages of one type
+- Attack commands that are cut off to move other players
+- Too many packets, too many messages of one type and messages that take too much time
+- Broken time in pickup requests
 - NaN and infinity in numbers, vectors and rotations
 
 **Game stability**
@@ -48,7 +49,9 @@ Bans are temporary, apply to the IP address and are kept in memory only. A serve
 |---|---|
 | Data that a real client never sends | Banned for 3 minutes (`attack_ban_seconds`) |
 | Data for an unknown connection | Banned for 10 seconds (`unknown_connection_ban_seconds`) |
+| More than 5000 packets per second | Banned for 3 minutes (`attack_ban_seconds`) |
 | Too many messages or an oversized command | Disconnected, not banned |
+| More than 200 messages that block the server for more than 500 ms within a second | Disconnected, not banned |
 
 The plugin can't reduce the traffic that reaches your server. Block addresses that keep attacking in your firewall or ask your hosting provider.
 
@@ -63,7 +66,7 @@ The log should contain:
 
 ```
 Successfully loaded 0Harmony, Version=2.4.3.0
-Successfully enabled 'AntiSLCrush', Version: 3.9.1
+Successfully enabled 'AntiSLCrush', Version: 3.9.2
 ReadArray/ReadList patched, methods: 7.
 ```
 

@@ -17,7 +17,7 @@ namespace AntiSLCrush.Patches
 
             int index = newInstructions.FindIndex(instruction => instruction.opcode == OpCodes.Call && (MethodInfo)instruction.operand == PropertyGetter(typeof(LinearAdsModule), nameof(LinearAdsModule.AdsTarget)));
 
-            // An exception here would stop PatchAll and disable the whole plugin.
+            // The method could change in a game update.
             if (index >= 0 && index + 1 < newInstructions.Count && newInstructions[index + 1].Branches(out _))
             {
                 newInstructions[index] = new CodeInstruction(OpCodes.Ldc_I4_0);

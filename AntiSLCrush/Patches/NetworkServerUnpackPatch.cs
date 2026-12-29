@@ -1,10 +1,11 @@
 // Original: AntiSLCrush by ui_2506 (ui_2506 Non-Commercial License).
 // Modified: added length check for EncryptedMessageOutside, ignore data of disconnected connections,
-// reject truncated pings, ban senders of data rejected by other patches, limit size and rate of messages.
+// reject truncated pings, ban senders of data rejected by other patches, limit size, rate and handling time of messages.
 
 using HarmonyLib;
 using Mirror;
 using System;
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using UserSettings.ServerSpecific;
 
@@ -31,9 +32,23 @@ namespace AntiSLCrush.Patches
         [ThreadStatic]
         private static NetworkConnectionToClient _current;
 
+        // Main thread only.
+        private static long _startTime;
+
         internal static bool IsReadingClientMessage => _current != null;
 
-        private static void Finalizer() => _current = null;
+        private static void Finalizer()
+        {
+            if (_current == null)
+                return;
+
+            BacktrackerPatch.RestoreAll();
+
+            if (_current.connectionId != 0)
+                MessageLimiter.AddTime(_current, Stopwatch.GetTimestamp() - _startTime);
+
+            _current = null;
+        }
 
         // For patches that reject data while the message is being read and don't know the sender.
         internal static void BanCurrentSender(string messageName)
@@ -61,6 +76,7 @@ namespace AntiSLCrush.Patches
             }
 
             _current = connection;
+            _startTime = Stopwatch.GetTimestamp();
 
             if (reader.Remaining < sizeof(ushort))
                 return true;
