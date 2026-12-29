@@ -42,14 +42,15 @@ The plugin can't reduce the traffic that reaches your server. Block addresses th
 
 ## Installation
 
-1. Download `AntiSLCrush.dll` from the [Releases](../../releases) page.
-2. Place it in your server's **LabApi** plugin directory. Remove other versions of AntiSLCrush.
-3. Make sure that `0Harmony.dll` (2.4.3 or newer) is in the LabApi dependencies directory.
+1. Download `AntiSLCrush.dll` and `0Harmony.dll` from the [Releases](../../releases) page.
+2. **Required:** put `0Harmony.dll` (Harmony 2.4.3) into `LabAPI/dependencies/global` and replace the old version. The plugin is built for this version and may not start with an older one.
+3. Put `AntiSLCrush.dll` into `LabAPI/plugins/global`. Remove other versions of AntiSLCrush.
 4. Restart the server completely.
 
 The log should contain:
 
 ```
+Successfully loaded 0Harmony, Version=2.4.3.0
 Successfully enabled 'AntiSLCrush', Version: 3.9.0
 ReadArray/ReadList patched, methods: 7.
 ```
@@ -73,6 +74,14 @@ New options are added to an existing `config.yml` on the next start. Restart the
 | `[Fragments] Rejected message from IP=...` | Attempt to fill the server's memory |
 | `[MessageLimiter] Disconnecting IP=...` | The client exceeded a limit. Please report it if this was a normal player |
 | `[CRITICAL THREAD VIOLATION]` | Another plugin uses the network from a background thread. The stack trace shows which one |
+
+## Support
+
+If you run into new problems and the plugin does not help, write to **Rysik5318** on Discord! Attach the full server log and, for ping spikes, a network dump if you have one.
+
+Если появятся новые проблемы и плагин не помогает, напишите **Rysik5318** в Discord! Приложите полный лог сервера, а при скачках пинга ещё и сетевой дамп, если он есть.
+
+Please do not publish logs with IP addresses of players or details of new attacks.
 
 ## Building
 
@@ -106,3 +115,5 @@ ui_2506 did not make and does not endorse the modifications in this version.
 ## License
 
 [ui_2506 Non-Commercial License](LICENSE.md). Commercial use is not allowed, and modified versions must keep the attribution and this license.
+
+[Harmony](https://github.com/pardeike/Harmony) by Andreas Pardeike is distributed with the releases under the MIT License.
