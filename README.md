@@ -3,7 +3,7 @@
 **English** | [Русский](README.ru.md)
 
 ![SCP:SL Plugin](https://img.shields.io/badge/SCP--SL%20Plugin-blue?style=for-the-badge)
-![Game version](https://img.shields.io/badge/SCP%3ASL-14.2.9-darkred?style=for-the-badge)
+![Game version](https://img.shields.io/badge/SCP%3ASL-15.0%20beta%202-darkred?style=for-the-badge)
 ![Language](https://img.shields.io/badge/Language-C%23-blueviolet?style=for-the-badge)
 
 AntiSLCrush is a LabApi plugin for SCP: Secret Laboratory servers. It protects the server from crashes, freezes, ping spikes and memory exhaustion caused by malicious clients, game bugs and other plugins.
@@ -11,6 +11,11 @@ AntiSLCrush is a LabApi plugin for SCP: Secret Laboratory servers. It protects t
 This is a modified version of [AntiSLCrush by ui_2506](https://github.com/ui2506/AntiSLCrush), maintained by [Rysik5318](https://github.com/Rysik5318).
 
 > **If you run into new problems and the plugin does not help, message Rysik5318 on Discord!**
+
+| Game version | Plugin version | Branch |
+|---|---|---|
+| 14.2.9 | 3.9.1 | [main](../../tree/main) |
+| 15.0 public beta 2 | 4.9.1 | [scpsl-15.0](../../tree/scpsl-15.0) |
 
 ## Protection
 
@@ -24,6 +29,7 @@ This is a modified version of [AntiSLCrush by ui_2506](https://github.com/ui2506
 - Oversized public keys and signatures
 - Truncated messages and broken batches
 - Oversized ability and item commands
+- Malformed melee attacks (15.0 only)
 - Too many messages of one type
 - NaN and infinity in numbers, vectors and rotations
 
@@ -55,7 +61,7 @@ The log should contain:
 
 ```
 Successfully loaded 0Harmony, Version=2.4.3.0
-Successfully enabled 'AntiSLCrush', Version: 3.9.0
+Successfully enabled 'AntiSLCrush', Version: 4.9.1
 ReadArray/ReadList patched, methods: 7.
 ```
 
@@ -99,7 +105,7 @@ $env:SL_REFERENCES = "C:\path\to\game-assemblies"
 dotnet build AntiSLCrush.sln -c Release
 ```
 
-The assembly directory must contain `Assembly-CSharp-Publicized.dll`, `Mirror-Publicized.dll`, `UnityEngine.CoreModule-Publicized.dll`, `NorthwoodLib.dll`, and `Pooling.dll`.
+The assembly directory must contain `Northwood.SCPSL-Publicized.dll`, `Mirror-Publicized.dll`, `LiteNetLib4Mirror-Publicized.dll`, `UnityEngine.CoreModule-Publicized.dll`, `NorthwoodLib.dll`, `Pooling.dll`, and `YamlDotNet.dll`.
 
 For Visual Studio, add `SL_REFERENCES` to your Windows user environment variables and restart Visual Studio so it picks up the value.
 
@@ -109,6 +115,7 @@ The plugin is written to `AntiSLCrush/bin/Release/AntiSLCrush.dll`.
 
 - **[ui_2506](https://github.com/ui2506)**: original author of AntiSLCrush
 - **[Rysik5318](https://github.com/Rysik5318)**: author of this modified version
+- **[sickmane0](https://github.com/sickmane0)**: help with finding exploits
 
 `SecureNetThreading.cs` contains code derived from [AntiDDoS](https://github.com/I-WAS-FUTURE/AntiDDoS) by I-WAS-FUTURE.
 

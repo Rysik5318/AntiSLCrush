@@ -3,7 +3,7 @@
 [English](README.md) | **Русский**
 
 ![SCP:SL Plugin](https://img.shields.io/badge/SCP--SL%20Plugin-blue?style=for-the-badge)
-![Game version](https://img.shields.io/badge/SCP%3ASL-14.2.9-darkred?style=for-the-badge)
+![Game version](https://img.shields.io/badge/SCP%3ASL-15.0%20beta%202-darkred?style=for-the-badge)
 ![Language](https://img.shields.io/badge/Language-C%23-blueviolet?style=for-the-badge)
 
 AntiSLCrush — плагин LabApi для серверов SCP: Secret Laboratory. Он защищает сервер от крашей, зависаний, скачков пинга и переполнения памяти, которые вызывают атаки, ошибки игры и другие плагины.
@@ -11,6 +11,11 @@ AntiSLCrush — плагин LabApi для серверов SCP: Secret Laborato
 Это изменённая версия [AntiSLCrush от ui_2506](https://github.com/ui2506/AntiSLCrush), её поддерживает [Rysik5318](https://github.com/Rysik5318).
 
 > **Если будут новые проблемы и плагин не помогает, напишите Rysik5318 в Discord!**
+
+| Версия игры | Версия плагина | Ветка |
+|---|---|---|
+| 14.2.9 | 3.9.1 | [main](../../tree/main) |
+| 15.0 public beta 2 | 4.9.1 | [scpsl-15.0](../../tree/scpsl-15.0) |
 
 ## От чего защищает
 
@@ -24,6 +29,7 @@ AntiSLCrush — плагин LabApi для серверов SCP: Secret Laborato
 - Слишком большие ключи и подписи
 - Обрезанные сообщения и битые пачки сообщений
 - Слишком большие команды способностей и предметов
+- Некорректные атаки в ближнем бою (только 15.0)
 - Слишком много сообщений одного типа
 - NaN и бесконечность в числах, векторах и поворотах
 
@@ -55,7 +61,7 @@ AntiSLCrush — плагин LabApi для серверов SCP: Secret Laborato
 
 ```
 Successfully loaded 0Harmony, Version=2.4.3.0
-Successfully enabled 'AntiSLCrush', Version: 3.9.0
+Successfully enabled 'AntiSLCrush', Version: 4.9.1
 ReadArray/ReadList patched, methods: 7.
 ```
 
@@ -96,7 +102,7 @@ $env:SL_REFERENCES = "C:\path\to\game-assemblies"
 dotnet build AntiSLCrush.sln -c Release
 ```
 
-В этой папке должны быть `Assembly-CSharp-Publicized.dll`, `Mirror-Publicized.dll`, `UnityEngine.CoreModule-Publicized.dll`, `NorthwoodLib.dll` и `Pooling.dll`.
+В этой папке должны быть `Northwood.SCPSL-Publicized.dll`, `Mirror-Publicized.dll`, `LiteNetLib4Mirror-Publicized.dll`, `UnityEngine.CoreModule-Publicized.dll`, `NorthwoodLib.dll`, `Pooling.dll` и `YamlDotNet.dll`.
 
 Для Visual Studio добавьте `SL_REFERENCES` в переменные среды пользователя Windows и перезапустите Visual Studio.
 
@@ -106,6 +112,7 @@ dotnet build AntiSLCrush.sln -c Release
 
 - **[ui_2506](https://github.com/ui2506)** — автор оригинального AntiSLCrush
 - **[Rysik5318](https://github.com/Rysik5318)** — автор этой изменённой версии
+- **[sickmane0](https://github.com/sickmane0)** — помощь в поиске эксплойтов
 
 `SecureNetThreading.cs` содержит код на основе [AntiDDoS](https://github.com/I-WAS-FUTURE/AntiDDoS) от I-WAS-FUTURE.
 
