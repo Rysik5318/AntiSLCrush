@@ -1,6 +1,7 @@
 // Copyright (c) 2026 ui_2506.
 // Licensed under the ui_2506 Non-Commercial License.
 // See LICENSE.md in the repository root for full license terms.
+// Modified: reject nested merged packets, limit the packets per second of a connection.
 
 using HarmonyLib;
 using LiteNetLib;
@@ -8,13 +9,56 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
+using System.Runtime.CompilerServices;
 
 namespace AntiSLCrush.Patches
 {
     [HarmonyPatch(typeof(LiteNetPeer), nameof(LiteNetPeer.ProcessPacket))]
     internal static class LiteNetPeerProcessPacketPatch
     {
+        // A normal player sends up to 400. Packets inside of merged packets are counted too.
+        private const int MaxPacketsPerSecond = 5000;
+
         private static readonly LogLimiter Limiter = new();
+        private static readonly ConditionalWeakTable<LiteNetPeer, PacketCounter> Counters = new();
+
+        // Every peer is only handled by one socket thread.
+        private sealed class PacketCounter
+        {
+            public int WindowStart = Environment.TickCount;
+            public int Count;
+        }
+
+        private static bool Prefix(LiteNetPeer __instance, NetPacket __0)
+        {
+            PacketCounter counter = Counters.GetOrCreateValue(__instance);
+            int now = Environment.TickCount;
+
+            if (unchecked((uint)(now - counter.WindowStart)) >= 1000)
+            {
+                counter.WindowStart = now;
+                counter.Count = 0;
+            }
+
+            if (++counter.Count <= MaxPacketsPerSecond)
+                return true;
+
+            __instance.NetManager.PoolRecycle(__0);
+
+            // Only once, the rest of a merged packet can still follow.
+            if (counter.Count == MaxPacketsPerSecond + 1)
+            {
+                OnMessageReceivedPatch.Ban(__instance.Address);
+
+                if (Limiter.Allow())
+                    Logger.Error($"[PacketLimit] More than {MaxPacketsPerSecond} packets per second from IP={__instance.Address}, disconnecting.");
+
+                // Also stops the connection if bans are disabled in the config.
+                __instance.NetManager.DisconnectPeerForce(__instance);
+            }
+
+            return false;
+        }
 
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase original)
         {
