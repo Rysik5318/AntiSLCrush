@@ -12,6 +12,11 @@ AntiSLCrush — плагин LabApi для серверов SCP: Secret Laborato
 
 > **Если будут новые проблемы и плагин не помогает, напишите Rysik5318 в Discord!**
 
+| Версия игры | Версия плагина | Ветка |
+|---|---|---|
+| 14.2.9 | 3.9.1 | [main](../../tree/main) |
+| 15.0 public beta 2 | 4.9.1 | [scpsl-15.0](../../tree/scpsl-15.0) |
+
 ## От чего защищает
 
 **Сетевые пакеты**
@@ -55,7 +60,7 @@ AntiSLCrush — плагин LabApi для серверов SCP: Secret Laborato
 
 ```
 Successfully loaded 0Harmony, Version=2.4.3.0
-Successfully enabled 'AntiSLCrush', Version: 3.9.0
+Successfully enabled 'AntiSLCrush', Version: 3.9.1
 ReadArray/ReadList patched, methods: 7.
 ```
 
@@ -106,6 +111,7 @@ dotnet build AntiSLCrush.sln -c Release
 
 - **[ui_2506](https://github.com/ui2506)** — автор оригинального AntiSLCrush
 - **[Rysik5318](https://github.com/Rysik5318)** — автор этой изменённой версии
+- **[sickmane0](https://github.com/sickmane0)** — помощь в поиске эксплойтов
 
 `SecureNetThreading.cs` содержит код на основе [AntiDDoS](https://github.com/I-WAS-FUTURE/AntiDDoS) от I-WAS-FUTURE.
 

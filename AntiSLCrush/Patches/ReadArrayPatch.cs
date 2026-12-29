@@ -82,25 +82,45 @@ namespace AntiSLCrush.Patches
         private static IEnumerable<MethodBase> FindCallers()
         {
             return AppDomain.CurrentDomain.GetAssemblies()
-                .Where(a => a.GetName().Name == "Assembly-CSharp" || a.GetName().Name == "Mirror")
+                .Where(IsGameAssembly)
                 .SelectMany(AccessTools.GetTypesFromAssembly)
                 .Where(t => !t.ContainsGenericParameters)
-                .SelectMany(t => t.GetMethods(AccessTools.allDeclared))
-                .Where(m => !m.ContainsGenericParameters
-                    && m.GetParameters().Any(p => p.ParameterType == typeof(NetworkReader))
-                    && HasUncheckedRead(m));
+                .SelectMany(GetMethods)
+                .Where(HasUncheckedRead);
+        }
+
+        private static IEnumerable<MethodInfo> GetMethods(Type type)
+        {
+            try
+            {
+                return type.GetMethods(AccessTools.allDeclared);
+            }
+            catch (Exception e)
+            {
+                Main.Log($"[ReadArrayPatch] Skipped {type.FullName}: {e.Message}", true);
+                return [];
+            }
+        }
+
+        // SCP:SL 15.0 moved the game code from Assembly-CSharp to several Northwood assemblies.
+        private static bool IsGameAssembly(Assembly assembly)
+        {
+            string name = assembly.GetName().Name;
+            return name == "Assembly-CSharp" || name == "Mirror" || name.StartsWith("Northwood.", StringComparison.Ordinal);
         }
 
         private static bool HasUncheckedRead(MethodInfo method)
         {
             try
             {
-                return method.GetMethodBody() != null
+                return !method.ContainsGenericParameters
+                    && method.GetParameters().Any(p => p.ParameterType == typeof(NetworkReader))
+                    && method.GetMethodBody() != null
                     && PatchProcessor.ReadMethodBody(method).Any(i => IsUncheckedRead(i.Value, out _));
             }
             catch (Exception e)
             {
-                // One unreadable method must not leave all the others unprotected.
+                // One unreadable method or type must not leave all the others unprotected.
                 Main.Log($"[ReadArrayPatch] Skipped {method.DeclaringType?.FullName}.{method.Name}: {e.Message}", true);
                 return false;
             }
