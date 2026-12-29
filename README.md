@@ -1,5 +1,7 @@
 # AntiSLCrush
 
+**English** | [Русский](README.ru.md)
+
 ![SCP:SL Plugin](https://img.shields.io/badge/SCP--SL%20Plugin-blue?style=for-the-badge)
 ![Game version](https://img.shields.io/badge/SCP%3ASL-14.2.9-darkred?style=for-the-badge)
 ![Language](https://img.shields.io/badge/Language-C%23-blueviolet?style=for-the-badge)
