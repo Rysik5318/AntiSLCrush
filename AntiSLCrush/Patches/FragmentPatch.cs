@@ -20,13 +20,15 @@ namespace AntiSLCrush.Patches
             if (p.FragmentsTotal <= MaxFragments && __instance._holdedFragments.Count < MaxIncompleteMessages)
                 return true;
 
-            // The ban is longer than the peer timeout (5 seconds), so the peer is removed and its memory is released.
             OnMessageReceivedPatch.Ban(__instance.Address);
 
             // Not Main.Log: this is the socket thread, and Time.time only works on the main thread.
             Logger.Error($"[Fragments] Rejected message from IP={__instance.Address}: fragments={p.FragmentsTotal}, incomplete messages={__instance._holdedFragments.Count}.");
 
             __instance.NetManager.PoolRecycle(p);
+
+            // Releases the memory of the incomplete messages, even if bans are disabled in the config.
+            __instance.NetManager.DisconnectPeerForce(__instance);
             return false;
         }
     }

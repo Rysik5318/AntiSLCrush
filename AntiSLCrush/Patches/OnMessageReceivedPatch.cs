@@ -19,22 +19,35 @@ namespace AntiSLCrush.Patches
         private const int MaxStatusRequests = 256;
 
         // For data that a real client never sends.
-        internal const double AttackBanSeconds = 180;
+        internal static double AttackBanSeconds { get; private set; } = 180;
 
         // For cases that can also happen to normal players.
-        internal const double ShortBanSeconds = 10;
+        internal static double ShortBanSeconds { get; private set; } = 10;
 
         private static readonly ConcurrentDictionary<IPAddress, double> BannedIps = new();
         private static readonly Stopwatch Clock = Stopwatch.StartNew();
 
-        internal static void Ban(string ip, double seconds = AttackBanSeconds)
+        internal static void SetDurations(int attackSeconds, int shortSeconds)
+        {
+            AttackBanSeconds = Math.Max(attackSeconds, 0);
+            ShortBanSeconds = Math.Max(shortSeconds, 0);
+        }
+
+        internal static void Ban(string ip) => Ban(ip, AttackBanSeconds);
+
+        internal static void Ban(IPAddress address) => Ban(address, AttackBanSeconds);
+
+        internal static void Ban(string ip, double seconds)
         {
             if (IPAddress.TryParse(ip, out IPAddress address))
                 Ban(address, seconds);
         }
 
-        internal static void Ban(IPAddress address, double seconds = AttackBanSeconds)
+        internal static void Ban(IPAddress address, double seconds)
         {
+            if (seconds <= 0)
+                return;
+
             double until = Clock.Elapsed.TotalSeconds + seconds;
 
             // A short ban must not replace a longer one.

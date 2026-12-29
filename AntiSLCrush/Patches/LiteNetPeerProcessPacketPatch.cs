@@ -14,6 +14,8 @@ namespace AntiSLCrush.Patches
     [HarmonyPatch(typeof(LiteNetPeer), nameof(LiteNetPeer.ProcessPacket))]
     internal static class LiteNetPeerProcessPacketPatch
     {
+        private static readonly LogLimiter Limiter = new();
+
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase original)
         {
             ParameterInfo[] args = original.GetParameters();
@@ -69,8 +71,9 @@ namespace AntiSLCrush.Patches
             OnMessageReceivedPatch.Ban(peer.Address);
 
             // Not Main.Log: this is the socket thread, and Time.time only works on the main thread.
-            // Logged once per ban, because all further packets of the address are dropped earlier.
-            Logger.Error($"[Merged] Rejected {(nested ? "nested" : "malformed")} merged packet from IP={peer.Address}, size={size}. Banned for {OnMessageReceivedPatch.AttackBanSeconds} seconds.");
+            // Limited, because the ban can be disabled in the config.
+            if (Limiter.Allow())
+                Logger.Error($"[Merged] Rejected {(nested ? "nested" : "malformed")} merged packet from IP={peer.Address}, size={size}.");
             return 0;
         }
     }

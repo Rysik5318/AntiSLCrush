@@ -34,8 +34,8 @@ Bans are temporary, apply to the IP address and are kept in memory only. A serve
 
 | Reason | Action |
 |---|---|
-| Data that a real client never sends | Banned for 3 minutes |
-| Data for an unknown connection | Banned for 10 seconds |
+| Data that a real client never sends | Banned for 3 minutes (`attack_ban_seconds`) |
+| Data for an unknown connection | Banned for 10 seconds (`unknown_connection_ban_seconds`) |
 | Too many messages or an oversized command | Disconnected, not banned |
 
 The plugin can't reduce the traffic that reaches your server. Block addresses that keep attacking in your firewall or ask your hosting provider.
@@ -50,7 +50,7 @@ The plugin can't reduce the traffic that reaches your server. Block addresses th
 The log should contain:
 
 ```
-Successfully enabled 'AntiSLCrush', Version: 3.8.3
+Successfully enabled 'AntiSLCrush', Version: 3.9.0
 ReadArray/ReadList patched, methods: 7.
 ```
 
@@ -59,13 +59,17 @@ ReadArray/ReadList patched, methods: 7.
 | Option | Default | Description |
 |---|---|---|
 | `debug` | `true` | Writes additional messages to the log |
+| `attack_ban_seconds` | `180` | How long an IP address is banned for an attack. `0` disables these bans, the data is still rejected |
+| `unknown_connection_ban_seconds` | `10` | How long an IP address is banned for data of an unknown connection. This can also happen to normal players, so keep it short. `0` disables these bans |
+
+New options are added to an existing `config.yml` on the next start. Restart the server after changing them.
 
 ## Log messages
 
 | Message | Meaning |
 |---|---|
 | `Rejected malformed packet from IP=...` | The client sent invalid data and was banned |
-| `[Merged] Rejected ... from IP=...` | Attack with malformed or nested packets, logged once per ban |
+| `[Merged] Rejected ... from IP=...` | Attack with malformed or nested packets |
 | `[Fragments] Rejected message from IP=...` | Attempt to fill the server's memory |
 | `[MessageLimiter] Disconnecting IP=...` | The client exceeded a limit. Please report it if this was a normal player |
 | `[CRITICAL THREAD VIOLATION]` | Another plugin uses the network from a background thread. The stack trace shows which one |
