@@ -12,12 +12,12 @@ This is a modified version of [AntiSLCrush by ui_2506](https://github.com/ui2506
 
 > **If you run into new problems and the plugin does not help, message Rysik5318 on Discord!**
 
-| Release | Game version | Branch |
+| Game version | Archive | Branch |
 |---|---|---|
-| SCPSL: 14.2.9 | 14.2.9 | [main](../../tree/main) |
-| SCPSL: 15.0 | 15.0 public beta 2 | [scpsl-15.0](../../tree/scpsl-15.0) |
+| 14.2.9 | `AntiSLCrush-SCPSL-14.2.9.zip` | [main](../../tree/main) |
+| 15.0 public beta 2 | `AntiSLCrush-SCPSL-15.0.zip` | [scpsl-15.0](../../tree/scpsl-15.0) |
 
-The plugin version is the same for both, so make sure to download the release for your game version.
+Both archives are in the same release. Make sure to download the one for your game version.
 
 ## Protection
 
