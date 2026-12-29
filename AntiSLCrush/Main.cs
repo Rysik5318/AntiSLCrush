@@ -19,9 +19,9 @@ namespace AntiSLCrush
         public const string PluginName = "AntiSLCrush";
 
         public override string Name { get; } = PluginName;
-        public override string Author { get; } = "ui_2506";
+        public override string Author { get; } = "ui_2506, modified by Rysik5318";
         public override string Description { get; } = PluginName;
-        public override Version Version { get; } = new Version(4, 2, 0);
+        public override Version Version { get; } = new Version(4, 9, 0);
         public override Version RequiredApiVersion { get; } = LabApi.Features.LabApiProperties.CurrentVersion;
         public override LoadPriority Priority { get; } = LoadPriority.Lowest;
 
@@ -30,9 +30,30 @@ namespace AntiSLCrush
 
         public override void Enable()
         {
+            OnMessageReceivedPatch.SetDurations(Config.AttackBanSeconds, Config.UnknownConnectionBanSeconds);
+
             _harmony.PatchAll();
+            PatchArrayReads();
 
             LabApi.Events.Handlers.ServerEvents.RoundRestarted += OnTransportDataPatch.Clear;
+        }
+
+        // Separate from PatchAll: it searches for its targets, and a failure must not disable the other patches.
+        private static void PatchArrayReads()
+        {
+            try
+            {
+                int count = ReadArrayPatch.Apply(_harmony);
+
+                if (count > 0)
+                    Logger.Info($"ReadArray/ReadList patched, methods: {count}.");
+                else
+                    Logger.Error("ReadArray/ReadList patch NOT applied: no methods found.");
+            }
+            catch (Exception e)
+            {
+                Logger.Error($"ReadArray/ReadList patch NOT applied completely: {e}");
+            }
         }
 
         public override void Disable()
@@ -42,6 +63,7 @@ namespace AntiSLCrush
             LabApi.Events.Handlers.ServerEvents.RoundRestarted -= OnTransportDataPatch.Clear;
 
             OnTransportDataPatch.Clear();
+            OnMessageReceivedPatch.Clear();
         }
 
         internal static void Log(string message, bool isError = false)

@@ -11,15 +11,17 @@ using System.Reflection.Emit;
 
 namespace AntiSLCrush.Patches
 {
-    [HarmonyPatch(typeof(LiteNetPeer), "ProcessPacket")]
+    [HarmonyPatch(typeof(LiteNetPeer), nameof(LiteNetPeer.ProcessPacket))]
     internal static class LiteNetPeerProcessPacketPatch
     {
+        private static readonly LogLimiter Limiter = new();
+
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase original)
         {
             ParameterInfo[] args = original.GetParameters();
             Type packet = args.Length == 1 ? args[0].ParameterType : null;
-            FieldInfo data = packet?.GetField("RawData");
-            FieldInfo size = packet?.GetField("Size");
+            FieldInfo data = packet?.GetField(nameof(NetPacket.RawData));
+            FieldInfo size = packet?.GetField(nameof(NetPacket.Size));
             MethodInfo read = AccessTools.Method(typeof(BitConverter), nameof(BitConverter.ToUInt16), [typeof(byte[]), typeof(int)]);
 
             // Only replace the length read in the merged-packet loop with its zero-length exit.
@@ -44,16 +46,34 @@ namespace AntiSLCrush.Patches
             return matcher.InstructionEnumeration();
         }
 
+        // LiteNetLib never puts a merged packet into another one. When nested, every level copies the rest of the
+        // datagram, so one packet costs hundreds of copies and blocks the socket thread for all players.
+        private static bool IsMerged(byte[] data, int offset, int length) =>
+            length > 0 && (data[offset] & 0x1F) == (int)PacketProperty.Merged;
+
         private static ushort ReadLength(byte[] data, int offset, int size, LiteNetPeer peer)
         {
+            bool nested = false;
+
+            // The pooled buffer can be larger than the received datagram.
+            // Zero stops processing and lets LiteNetLib recycle the packet normally.
             if ((uint)size <= (uint)data.Length && offset >= 0 && size - offset >= sizeof(ushort))
             {
                 ushort length = BitConverter.ToUInt16(data, offset);
                 if (length <= size - offset - sizeof(ushort))
-                    return length;
+                {
+                    nested = IsMerged(data, offset + sizeof(ushort), length);
+                    if (!nested)
+                        return length;
+                }
             }
 
             OnMessageReceivedPatch.Ban(peer.Address);
+
+            // Not Main.Log: this is the socket thread, and Time.time only works on the main thread.
+            // Limited, because the ban can be disabled in the config.
+            if (Limiter.Allow())
+                Logger.Error($"[Merged] Rejected {(nested ? "nested" : "malformed")} merged packet from IP={peer.Address}, size={size}.");
             return 0;
         }
     }

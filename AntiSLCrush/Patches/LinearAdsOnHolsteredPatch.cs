@@ -17,8 +17,16 @@ namespace AntiSLCrush.Patches
 
             int index = newInstructions.FindIndex(instruction => instruction.opcode == OpCodes.Call && (MethodInfo)instruction.operand == PropertyGetter(typeof(LinearAdsModule), nameof(LinearAdsModule.AdsTarget)));
 
-            newInstructions[index] = new CodeInstruction(OpCodes.Ldc_I4_0);
-            newInstructions[index + 1] = new CodeInstruction(OpCodes.Stfld, Field(typeof(LinearAdsModule), nameof(LinearAdsModule._userInput)));
+            // An exception here would stop PatchAll and disable the whole plugin.
+            if (index >= 0 && index + 1 < newInstructions.Count && newInstructions[index + 1].Branches(out _))
+            {
+                newInstructions[index] = new CodeInstruction(OpCodes.Ldc_I4_0);
+                newInstructions[index + 1] = new CodeInstruction(OpCodes.Stfld, Field(typeof(LinearAdsModule), nameof(LinearAdsModule._userInput)));
+            }
+            else
+            {
+                Main.Log("[LinearAdsModule] Incompatible OnHolstered method. Skipping patch.", true);
+            }
 
             for (int i = 0; i < newInstructions.Count; i++)
                 yield return newInstructions[i];

@@ -15,6 +15,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyCulture("")]
 
 [assembly: AssemblyMetadata("Author", "ui_2506")]
+[assembly: AssemblyMetadata("ModifiedBy", "Rysik5318")]
 [assembly: AssemblyMetadata("License", "ui_2506 Non-Commercial License")]
 [assembly: AssemblyMetadata("LicenseFile", "LICENSE.md")]
 
