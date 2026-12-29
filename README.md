@@ -8,7 +8,7 @@ AntiSLCrush is a LabApi plugin for SCP: Secret Laboratory servers. It protects t
 
 This is a modified version of [AntiSLCrush by ui_2506](https://github.com/ui2506/AntiSLCrush), maintained by [Rysik5318](https://github.com/Rysik5318).
 
-> **Если будут новые проблемы и плагин не помогает, напишите Rysik5318 в Discord!**
+> **If you run into new problems and the plugin does not help, message Rysik5318 on Discord!**
 
 ## Protection
 
@@ -79,7 +79,7 @@ New options are added to an existing `config.yml` on the next start. Restart the
 
 ## Support
 
-If there are new problems and the plugin does not help, write to **Rysik5318** on Discord! Attach the full server log and, for ping spikes, a network dump if you have one.
+Message **Rysik5318** on Discord. Attach the full server log and, for ping spikes, a network dump if you have one.
 
 Please do not publish logs with IP addresses of players or details of new attacks.
 
