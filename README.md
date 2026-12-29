@@ -12,10 +12,12 @@ This is a modified version of [AntiSLCrush by ui_2506](https://github.com/ui2506
 
 > **If you run into new problems and the plugin does not help, message Rysik5318 on Discord!**
 
-| Game version | Plugin version | Branch |
+| Release | Game version | Branch |
 |---|---|---|
-| 14.2.9 | 3.9.1 | [main](../../tree/main) |
-| 15.0 public beta 2 | 4.9.1 | [scpsl-15.0](../../tree/scpsl-15.0) |
+| SCPSL: 14.2.9 | 14.2.9 | [main](../../tree/main) |
+| SCPSL: 15.0 | 15.0 public beta 2 | [scpsl-15.0](../../tree/scpsl-15.0) |
+
+The plugin version is the same for both, so make sure to download the release for your game version.
 
 ## Protection
 
@@ -51,7 +53,7 @@ The plugin can't reduce the traffic that reaches your server. Block addresses th
 
 ## Installation
 
-1. Download `AntiSLCrush-3.9.1.zip` from the [Releases](../../releases) page. It contains both DLL files in the folders described below.
+1. Download `AntiSLCrush-SCPSL-14.2.9.zip` from the [Releases](../../releases) page. It contains both DLL files in the folders described below.
 2. **Required:** put `0Harmony.dll` (Harmony 2.4.3) into `LabAPI/dependencies/global` and replace the old version. The plugin is built for this version and may not start with an older one.
 3. Put `AntiSLCrush.dll` into `LabAPI/plugins/global`. Remove other versions of AntiSLCrush.
 4. Restart the server completely.
