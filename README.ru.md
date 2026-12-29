@@ -5,6 +5,7 @@
 ![SCP:SL Plugin](https://img.shields.io/badge/SCP--SL%20Plugin-blue?style=for-the-badge)
 ![Game version](https://img.shields.io/badge/SCP%3ASL-15.0%20beta%202-darkred?style=for-the-badge)
 ![Language](https://img.shields.io/badge/Language-C%23-blueviolet?style=for-the-badge)
+[![Загрузки](https://img.shields.io/github/downloads/Rysik5318/AntiSLCrush/total?style=for-the-badge&color=brightgreen&label=%D0%97%D0%B0%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B8)](https://github.com/Rysik5318/AntiSLCrush/releases)
 
 AntiSLCrush — плагин LabApi для серверов SCP: Secret Laboratory. Он защищает сервер от крашей, зависаний, скачков пинга и переполнения памяти, которые вызывают атаки, ошибки игры и другие плагины.
 
