@@ -21,7 +21,7 @@ namespace AntiSLCrush
         public override string Name { get; } = PluginName;
         public override string Author { get; } = "ui_2506, modified by Rysik5318 with help from sickmane0";
         public override string Description { get; } = PluginName;
-        public override Version Version { get; } = new Version(4, 9, 1);
+        public override Version Version { get; } = new Version(3, 9, 1);
         public override Version RequiredApiVersion { get; } = LabApi.Features.LabApiProperties.CurrentVersion;
         public override LoadPriority Priority { get; } = LoadPriority.Lowest;
 
