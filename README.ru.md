@@ -4,6 +4,7 @@
 
 ![SCP:SL Plugin](https://img.shields.io/badge/SCP--SL%20Plugin-blue?style=for-the-badge)
 ![Game version](https://img.shields.io/badge/SCP%3ASL-14.2.9-darkred?style=for-the-badge)
+![Game version](https://img.shields.io/badge/SCP%3ASL-15.0-darkred?style=for-the-badge)
 ![Language](https://img.shields.io/badge/Language-C%23-blueviolet?style=for-the-badge)
 [![Загрузки](https://img.shields.io/github/downloads/Rysik5318/AntiSLCrush/total?style=for-the-badge&color=brightgreen&label=%D0%97%D0%B0%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B8)](https://github.com/Rysik5318/AntiSLCrush/releases)
 
@@ -58,7 +59,7 @@ AntiSLCrush — плагин LabApi для серверов SCP: Secret Laborato
 
 ## Установка
 
-1. Скачайте `AntiSLCrush-SCPSL-14.2.9.zip` со страницы [Releases](../../releases). В архиве обе DLL уже лежат в нужных папках.
+1. Скачайте архив для своей версии игры со страницы [Releases](../../releases). В архиве обе DLL уже лежат в нужных папках.
 2. **Обязательно:** положите `0Harmony.dll` (Harmony 2.4.3) в `LabAPI/dependencies/global` вместо старой версии. Плагин собран под эту версию и с более старой может не запуститься.
 3. Положите `AntiSLCrush.dll` в `LabAPI/plugins/global`. Другие версии AntiSLCrush удалите.
 4. Полностью перезапустите сервер.

@@ -4,6 +4,7 @@
 
 ![SCP:SL Plugin](https://img.shields.io/badge/SCP--SL%20Plugin-blue?style=for-the-badge)
 ![Game version](https://img.shields.io/badge/SCP%3ASL-14.2.9-darkred?style=for-the-badge)
+![Game version](https://img.shields.io/badge/SCP%3ASL-15.0-darkred?style=for-the-badge)
 ![Language](https://img.shields.io/badge/Language-C%23-blueviolet?style=for-the-badge)
 [![Downloads](https://img.shields.io/github/downloads/Rysik5318/AntiSLCrush/total?style=for-the-badge&color=brightgreen)](https://github.com/Rysik5318/AntiSLCrush/releases)
 
@@ -58,7 +59,7 @@ The plugin can't reduce the traffic that reaches your server. Block addresses th
 
 ## Installation
 
-1. Download `AntiSLCrush-SCPSL-14.2.9.zip` from the [Releases](../../releases) page. It contains both DLL files in the folders described below.
+1. Download the archive for your game version from the [Releases](../../releases) page. It contains both DLL files in the folders described below.
 2. **Required:** put `0Harmony.dll` (Harmony 2.4.3) into `LabAPI/dependencies/global` and replace the old version. The plugin is built for this version and may not start with an older one.
 3. Put `AntiSLCrush.dll` into `LabAPI/plugins/global`. Remove other versions of AntiSLCrush.
 4. Restart the server completely.
