@@ -31,6 +31,7 @@ AntiSLCrush — плагин LabApi для серверов SCP: Secret Laborato
 - Слишком большие ключи и подписи
 - Обрезанные сообщения и битые пачки сообщений
 - Слишком большие команды способностей и предметов
+- Обрезанные команды атак, которые сдвигают других игроков
 - Слишком много сообщений одного типа
 - NaN и бесконечность в числах, векторах и поворотах
 
@@ -62,7 +63,7 @@ AntiSLCrush — плагин LabApi для серверов SCP: Secret Laborato
 
 ```
 Successfully loaded 0Harmony, Version=2.4.3.0
-Successfully enabled 'AntiSLCrush', Version: 3.9.1
+Successfully enabled 'AntiSLCrush', Version: 3.9.2
 ReadArray/ReadList patched, methods: 7.
 ```
 

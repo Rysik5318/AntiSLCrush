@@ -31,6 +31,7 @@ Both archives are in the same release. Make sure to download the one for your ga
 - Oversized public keys and signatures
 - Truncated messages and broken batches
 - Oversized ability and item commands
+- Attack commands that are cut off to move other players
 - Too many messages of one type
 - NaN and infinity in numbers, vectors and rotations
 
@@ -62,7 +63,7 @@ The log should contain:
 
 ```
 Successfully loaded 0Harmony, Version=2.4.3.0
-Successfully enabled 'AntiSLCrush', Version: 3.9.1
+Successfully enabled 'AntiSLCrush', Version: 3.9.2
 ReadArray/ReadList patched, methods: 7.
 ```
 

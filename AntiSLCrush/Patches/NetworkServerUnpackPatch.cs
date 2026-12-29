@@ -33,7 +33,14 @@ namespace AntiSLCrush.Patches
 
         internal static bool IsReadingClientMessage => _current != null;
 
-        private static void Finalizer() => _current = null;
+        private static void Finalizer()
+        {
+            if (_current == null)
+                return;
+
+            BacktrackerPatch.RestoreAll();
+            _current = null;
+        }
 
         // For patches that reject data while the message is being read and don't know the sender.
         internal static void BanCurrentSender(string messageName)
