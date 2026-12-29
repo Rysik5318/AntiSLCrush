@@ -1,19 +1,74 @@
 # AntiSLCrush
 
 ![SCP:SL Plugin](https://img.shields.io/badge/SCP--SL%20Plugin-blue?style=for-the-badge)
+![Game version](https://img.shields.io/badge/SCP%3ASL-14.2.9-darkred?style=for-the-badge)
 ![Language](https://img.shields.io/badge/Language-C%23-blueviolet?style=for-the-badge)
-![Downloads](https://img.shields.io/github/downloads/ui2506/AntiSLCrush/total?label=Downloads&color=333333&style=for-the-badge)
 
----
-AntiSLCrush is a plugin for SCP: Secret Laboratory using LabApi, designed to prevent server crashes caused by game bugs, developer errors.
-It adds additional protection and stability to your server.
----
+AntiSLCrush is a LabApi plugin for SCP: Secret Laboratory servers. It protects the server from crashes, freezes, ping spikes and memory exhaustion caused by malicious clients, game bugs and other plugins.
 
-## 📦 Installation
+This is a modified version of [AntiSLCrush by ui_2506](https://github.com/ui2506/AntiSLCrush), maintained by [Rysik5318](https://github.com/Rysik5318).
 
-1. Download the latest release from the [Releases](../../releases) page.
-2. Place the `.dll` file into your server's **LabApi** plugin directory.
-3. Configure `config.yml` as needed.
+## Protection
+
+**Network packets**
+- Malformed, nested and incomplete packets
+- Packets from connections that were rejected or closed
+- Floods of server status requests
+
+**Messages from clients**
+- Arrays, lists and byte data that claim to be longer than the received data
+- Oversized public keys and signatures
+- Truncated messages and broken batches
+- Oversized ability and item commands
+- Too many messages of one type
+- NaN and infinity in numbers, vectors and rotations
+
+**Game stability**
+- Destroyed objects that prevent players from joining
+- Network calls from background threads (reported in the log)
+- Log spam caused by clients
+
+## Bans
+
+Bans are temporary, apply to the IP address and are kept in memory only. A server restart removes them.
+
+| Reason | Action |
+|---|---|
+| Data that a real client never sends | Banned for 3 minutes |
+| Data for an unknown connection | Banned for 10 seconds |
+| Too many messages or an oversized command | Disconnected, not banned |
+
+The plugin can't reduce the traffic that reaches your server. Block addresses that keep attacking in your firewall or ask your hosting provider.
+
+## Installation
+
+1. Download `AntiSLCrush.dll` from the [Releases](../../releases) page.
+2. Place it in your server's **LabApi** plugin directory. Remove other versions of AntiSLCrush.
+3. Make sure that `0Harmony.dll` (2.4.3 or newer) is in the LabApi dependencies directory.
+4. Restart the server completely.
+
+The log should contain:
+
+```
+Successfully enabled 'AntiSLCrush', Version: 3.8.3
+ReadArray/ReadList patched, methods: 7.
+```
+
+## Configuration
+
+| Option | Default | Description |
+|---|---|---|
+| `debug` | `true` | Writes additional messages to the log |
+
+## Log messages
+
+| Message | Meaning |
+|---|---|
+| `Rejected malformed packet from IP=...` | The client sent invalid data and was banned |
+| `[Merged] Rejected ... from IP=...` | Attack with malformed or nested packets, logged once per ban |
+| `[Fragments] Rejected message from IP=...` | Attempt to fill the server's memory |
+| `[MessageLimiter] Disconnecting IP=...` | The client exceeded a limit. Please report it if this was a normal player |
+| `[CRITICAL THREAD VIOLATION]` | Another plugin uses the network from a background thread. The stack trace shows which one |
 
 ## Building
 
@@ -34,3 +89,16 @@ The assembly directory must contain `Assembly-CSharp-Publicized.dll`, `Mirror-Pu
 For Visual Studio, add `SL_REFERENCES` to your Windows user environment variables and restart Visual Studio so it picks up the value.
 
 The plugin is written to `AntiSLCrush/bin/Release/AntiSLCrush.dll`.
+
+## Authors
+
+- **[ui_2506](https://github.com/ui2506)**: original author of AntiSLCrush
+- **[Rysik5318](https://github.com/Rysik5318)**: author of this modified version
+
+`SecureNetThreading.cs` contains code derived from [AntiDDoS](https://github.com/I-WAS-FUTURE/AntiDDoS) by I-WAS-FUTURE.
+
+ui_2506 did not make and does not endorse the modifications in this version.
+
+## License
+
+[ui_2506 Non-Commercial License](LICENSE.md). Commercial use is not allowed, and modified versions must keep the attribution and this license.
